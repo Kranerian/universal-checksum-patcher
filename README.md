@@ -7,6 +7,9 @@ Patcher DON'T give you ability to use console or use achievement-disabler game r
 # IMPORTANT
 Patcher modifying only currently existing game executable, if Paradox release new version of game, you need to run patcher again.
 
+# Notes
+Experimental linux EU4 compatibility with assistance from Claude.
+
 # Installation
 
 1. Download latest binary of patcher from releases (or build it from source if you know what you doing)

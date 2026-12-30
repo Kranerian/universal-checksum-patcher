@@ -7,30 +7,31 @@ import (
 
 func eu4Fixture() []byte {
 	return []byte{
-		0x90, 0xE8, 1, 2, 3, 4, 0x89, 0xC3, 0xE8, 5, 6, 7, 8,
-		0x31, 0xF6, 0x85, 0xDB, 0x40, 0x0F, 0x94, 0xC6, 0x48, 0x89, 0xC7, 0x90,
+		0x80, 0x7B, 0x02, 0x00, 0x74, 0x0F, 0x90,
+		0x80, 0x7B, 0x02, 0x00, 0x0F, 0x85, 0xA2, 0x00, 0x00, 0x00,
 	}
 }
 
-func TestPatchELFEu4(t *testing.T) {
-	data := eu4Fixture()
+func TestPatchEu4Func(t *testing.T) {
+	code := eu4Fixture()
 	want := eu4Fixture()
-	want[15] = 0x31
-	if err := patchELFEu4(data); err != nil {
+	copy(want[4:], []byte{0x90, 0x90})
+	copy(want[11:], []byte{0x90, 0xE9})
+	if err := patchEu4Func(code); err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(data, want) {
-		t.Fatalf("got % X", data)
+	if !bytes.Equal(code, want) {
+		t.Fatalf("got % X", code)
 	}
-	if patchELFEu4(data) == nil {
-		t.Fatal("second run should not match")
+	if patchEu4Func(code) == nil {
+		t.Fatal("second run should fail")
 	}
 }
 
-func TestPatchELFEu4Ambiguous(t *testing.T) {
-	data := append(eu4Fixture(), eu4Fixture()...)
-	orig := bytes.Clone(data)
-	if patchELFEu4(data) == nil || !bytes.Equal(data, orig) {
-		t.Fatal("ambiguous match must be refused without changes")
+func TestPatchEu4FuncPartialMatch(t *testing.T) {
+	code := eu4Fixture()[:7]
+	orig := bytes.Clone(code)
+	if patchEu4Func(code) == nil || !bytes.Equal(code, orig) {
+		t.Fatal("must not patch only one site")
 	}
 }
